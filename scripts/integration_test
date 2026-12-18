@@ -57,7 +57,7 @@ readonly CI_JDKS=(
   17
   21
   25
-  26
+  27
 )
 
 # here use `install` and `-D performRelease` intended
