@@ -21,29 +21,29 @@ source "$BASH_BUDDY_ROOT/lib/maven_utils.sh"
 ################################################################################
 
 _findJdk8_0_345() {
-  local JDK_8_LATEST
+    local JDK_8_LATEST
 
-  # GITHUB_ACTIONS
-  #   Always set to true when GitHub Actions is running the workflow.
-  #   You can use this variable to differentiate when tests are being run locally or by GitHub Actions.
-  # https://docs.github.com/en/actions/learn-github-actions/variables#default-environment-variables
-  if [ true = "${GITHUB_ACTIONS:-}" ]; then
-    JAVA8_0_345_HOME="$(
-      d="$(echo /opt/hostedtoolcache/*/8.0.345*/x64)" || cu::die "Fail to get java home of v8.0.345!"
-      cd "$d" || cu::die "Fail to cd java home of v8.0.345($d)!"
-      pwd
-    )"
+    # GITHUB_ACTIONS
+    #   Always set to true when GitHub Actions is running the workflow.
+    #   You can use this variable to differentiate when tests are being run locally or by GitHub Actions.
+    # https://docs.github.com/en/actions/learn-github-actions/variables#default-environment-variables
+    if [ true = "${GITHUB_ACTIONS:-}" ]; then
+        JAVA8_0_345_HOME="$(
+            d="$(echo /opt/hostedtoolcache/*/8.0.345*/x64)" || cu::die "Fail to get java home of v8.0.345!"
+            cd "$d" || cu::die "Fail to cd java home of v8.0.345($d)!"
+            pwd
+        )"
 
-    JDK_8_LATEST="$(echo /usr/lib/jvm/*-8-jdk-*)"
-    [ "$JDK_8_LATEST" != "$JAVA8_0_345_HOME" ] || cu::die "JDK_8_LATEST($JDK_8_LATEST) is same as JAVA8_0_345_HOME($JAVA8_0_345_HOME), NOT newer java 8 version!"
-    export JAVA8_HOME="$JDK_8_LATEST"
-  else
-    JAVA8_0_345_HOME=$(
-      cd "$JAVA8_HOME/.."/8.0.345*
-      pwd
-    )
-  fi
-  export JAVA8_0_345_HOME
+        JDK_8_LATEST="$(echo /usr/lib/jvm/*-8-jdk-*)"
+        [ "$JDK_8_LATEST" != "$JAVA8_0_345_HOME" ] || cu::die "JDK_8_LATEST($JDK_8_LATEST) is same as JAVA8_0_345_HOME($JAVA8_0_345_HOME), NOT newer java 8 version!"
+        export JAVA8_HOME="$JDK_8_LATEST"
+    else
+        JAVA8_0_345_HOME=$(
+            cd "$JAVA8_HOME/.."/8.0.345*
+            pwd
+        )
+    fi
+    export JAVA8_0_345_HOME
 }
 _findJdk8_0_345
 
@@ -51,13 +51,13 @@ readonly default_build_jdk_version=11
 
 # shellcheck disable=SC2034
 readonly CI_JDKS=(
-  "$JAVA8_0_345_HOME"
-  8
-  "$default_build_jdk_version"
-  17
-  21
-  25
-  26
+    "$JAVA8_0_345_HOME"
+    8
+    "$default_build_jdk_version"
+    17
+    21
+    25
+    27
 )
 
 # here use `install` and `-D performRelease` intended
@@ -68,12 +68,12 @@ readonly CI_JDKS=(
 #
 # shellcheck disable=SC2034
 readonly MVU_MVN_OPTS=(
-  "${MVU_DEFAULT_MVN_OPTS[@]}"
-  -DperformRelease -P'!gen-sign' -Pgen-code-cov
-  # Maven Plugin Validation
-  # https://maven.apache.org/guides/plugins/validation/index.html
-  -Dmaven.plugin.validation=NONE
-  ${CI_MORE_MVN_OPTS:+${CI_MORE_MVN_OPTS}}
+    "${MVU_DEFAULT_MVN_OPTS[@]}"
+    -DperformRelease -P'!gen-sign' -Pgen-code-cov
+    # Maven Plugin Validation
+    # https://maven.apache.org/guides/plugins/validation/index.html
+    -Dmaven.plugin.validation=NONE
+    ${CI_MORE_MVN_OPTS:+${CI_MORE_MVN_OPTS}}
 )
 
 cd ..
@@ -102,13 +102,13 @@ SUREFIRE_TEST_GOAL=(surefire:test)
 readonly SUREFIRE_TEST_GOAL
 
 for jdk in "${CI_JDKS[@]}"; do
-  # already tested by above `mvn install`
-  [ "$jdk" = "$default_build_jdk_version" ] && continue
+    # already tested by above `mvn install`
+    [ "$jdk" = "$default_build_jdk_version" ] && continue
 
-  jvu::switch_to_jdk "$jdk"
+    jvu::switch_to_jdk "$jdk"
 
-  cu::head_line_echo "test with Java: $JAVA_HOME"
-  # just test without build
-  # shellcheck disable=SC2086
-  mvu::mvn_cmd "${SUREFIRE_TEST_GOAL[@]}"
+    cu::head_line_echo "test with Java: $JAVA_HOME"
+    # just test without build
+    # shellcheck disable=SC2086
+    mvu::mvn_cmd "${SUREFIRE_TEST_GOAL[@]}"
 done
