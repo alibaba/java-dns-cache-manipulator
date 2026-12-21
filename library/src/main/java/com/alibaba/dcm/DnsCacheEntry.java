@@ -1,7 +1,5 @@
 package com.alibaba.dcm;
 
-import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
-
 import javax.annotation.concurrent.Immutable;
 import java.io.Serializable;
 import java.text.SimpleDateFormat;
@@ -40,13 +38,12 @@ public final class DnsCacheEntry implements Serializable {
      *
      * @since 1.6.0
      */
-    @SuppressFBWarnings("EI_EXPOSE_REP2")
     public DnsCacheEntry(String host, String[] ips, long expiration) {
         if (requireNonNull(host, "host is null").trim().isEmpty()) {
             throw new IllegalArgumentException("host is blank");
         }
         this.host = host;
-        this.ips = ips;
+        this.ips = requireNonNull(ips, "ips is null").clone();
         this.expiration = expiration;
     }
 
@@ -61,11 +58,24 @@ public final class DnsCacheEntry implements Serializable {
      * get ips of DNS cache entry(DNS record).
      */
     public String[] getIps() {
-        return ips.clone(); // defensive copy
+        return ips.clone();
+    }
+
+    /**
+     * Whether this entry has at least one IP address.
+     * <p>
+     * A negative cache entry (a failed DNS lookup) has no IPs, so this returns
+     * {@code false}. Entries read from the JVM DNS cache for successful
+     * lookups always have at least one IP.
+     */
+    public boolean hasIps() {
+        return ips.length > 0;
     }
 
     /**
      * get the first ip of {@link #getIps()}
+     *
+     * @throws ArrayIndexOutOfBoundsException if this entry has no IPs, i.e. a negative cache entry
      */
     public String getIp() {
         return ips[0];

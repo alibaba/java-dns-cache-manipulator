@@ -206,7 +206,7 @@ public final class InetAddressCacheUtilForNew {
             final String host = entry.getKey();
 
             DnsCacheEntry dnsCacheEntry = inetAddress$Addresses2DnsCacheEntry(host, entry.getValue());
-            if (dnsCacheEntry.getIps().length == 0) {
+            if (!dnsCacheEntry.hasIps()) {
                 retNegativeCache.add(dnsCacheEntry);
             } else {
                 retCache.add(dnsCacheEntry);

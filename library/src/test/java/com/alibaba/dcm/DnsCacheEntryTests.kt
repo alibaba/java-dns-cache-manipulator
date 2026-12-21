@@ -1,5 +1,6 @@
 package com.alibaba.dcm
 
+import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.AnnotationSpec
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.shouldBe
@@ -55,6 +56,49 @@ class DnsCacheEntryTests : AnnotationSpec() {
         val entryIps = DnsCacheEntry("a.com", arrayOf("1.1.1.1", "2.2.2.2"), expiration)
         entryIps.ip shouldBe "1.1.1.1"
         entryIps.ips.shouldContainExactly("1.1.1.1", "2.2.2.2")
+    }
+
+    @Test
+    fun test_constructorDefensiveCopy() {
+        val expiration = System.currentTimeMillis()
+        val ips = arrayOf("1.1.1.1")
+        val entry = DnsCacheEntry("a.com", ips, expiration)
+
+        ips[0] = "2.2.2.2"
+
+        entry.ip shouldBe "1.1.1.1"
+    }
+
+    @Test
+    fun test_constructorNullIps() {
+        val expiration = System.currentTimeMillis()
+        val constructor = DnsCacheEntry::class.java.getConstructor(
+            String::class.java, Array<String>::class.java, java.lang.Long.TYPE
+        )
+
+        val exception = shouldThrow<java.lang.reflect.InvocationTargetException> {
+            constructor.newInstance("a.com", null, expiration)
+        }
+        (exception.cause is NullPointerException) shouldBe true
+    }
+
+    @Test
+    fun test_hasIps() {
+        val expiration = System.currentTimeMillis()
+
+        DnsCacheEntry("a.com", arrayOf("1.1.1.1"), expiration).hasIps() shouldBe true
+        DnsCacheEntry("a.com", emptyArray<String>(), expiration).hasIps() shouldBe false
+    }
+
+    @Test
+    fun test_emptyIpsEntry() {
+        val expiration = System.currentTimeMillis()
+        val entry = DnsCacheEntry("a.com", emptyArray<String>(), expiration)
+
+        entry.ips.size shouldBe 0
+        shouldThrow<ArrayIndexOutOfBoundsException> {
+            entry.ip
+        }
     }
 
     @Test
