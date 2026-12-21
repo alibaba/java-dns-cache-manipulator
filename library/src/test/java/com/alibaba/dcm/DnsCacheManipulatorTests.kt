@@ -85,6 +85,25 @@ class DnsCacheManipulatorTests : AnnotationSpec() {
     }
 
     @Test
+    fun test_setDnsCache_emptyIps() {
+        val host = "empty.ips.com"
+
+        shouldThrow<DnsCacheManipulatorException> {
+            DnsCacheManipulator.setDnsCache(host)
+        }.shouldHaveMessage("Fail to setDnsCache for host $host, at least one ip is required")
+        shouldThrow<DnsCacheManipulatorException> {
+            DnsCacheManipulator.setDnsCache(100, host)
+        }.shouldHaveMessage("Fail to setDnsCache for host $host, at least one ip is required")
+        DnsCacheManipulator.getDnsCache(host).shouldBeNull()
+
+        val properties = java.util.Properties().apply { setProperty(host, ",") }
+        shouldThrow<DnsCacheManipulatorException> {
+            DnsCacheManipulator.setDnsCache(properties)
+        }.shouldHaveMessage("Fail to setDnsCache for host $host, at least one ip is required")
+        DnsCacheManipulator.getDnsCache(host).shouldBeNull()
+    }
+
+    @Test
     fun test_setDnsCache_getAllDnsCache() {
         val host = "www.test_setDnsCache_getAllDnsCache.com"
         DnsCacheManipulator.setDnsCache(host, IP1)

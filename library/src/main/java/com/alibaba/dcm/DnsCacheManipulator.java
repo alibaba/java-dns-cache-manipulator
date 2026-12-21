@@ -31,6 +31,7 @@ import static com.alibaba.dcm.internal.InetAddressCacheUtilCommons.isNewInetAddr
  */
 @SuppressWarnings("JavadocReference")
 public final class DnsCacheManipulator {
+
     /**
      * Set a <b>never expired</b> dns cache entry.
      *
@@ -40,6 +41,7 @@ public final class DnsCacheManipulator {
      * @see DnsCacheManipulator#setDnsCache(long, java.lang.String, java.lang.String...)
      */
     public static void setDnsCache(String host, String... ips) {
+        validateIps(host, ips);
         try {
             if (isNewInetAddressImpl()) {
                 InetAddressCacheUtilForNew.setInetAddressCache(host, ips, NEVER_EXPIRATION);
@@ -62,6 +64,7 @@ public final class DnsCacheManipulator {
      * @throws DnsCacheManipulatorException Operation fail
      */
     public static void setDnsCache(long expireMillis, String host, String... ips) {
+        validateIps(host, ips);
         try {
             if (isNewInetAddressImpl()) {
                 InetAddressCacheUtilForNew.setInetAddressCache(host, ips, expireMillis);
@@ -72,6 +75,13 @@ public final class DnsCacheManipulator {
             final String message = String.format("Fail to setDnsCache for host %s ip %s expireMillis %s, cause: %s",
                     host, Arrays.toString(ips), expireMillis, e);
             throw new DnsCacheManipulatorException(message, e);
+        }
+    }
+
+    private static void validateIps(String host, String[] ips) {
+        if (ips == null || ips.length == 0) {
+            String message = String.format("Fail to setDnsCache for host %s, at least one ip is required", host);
+            throw new DnsCacheManipulatorException(message);
         }
     }
 
