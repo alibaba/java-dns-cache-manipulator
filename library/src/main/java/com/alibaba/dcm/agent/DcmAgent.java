@@ -288,8 +288,6 @@ public class DcmAgent {
         writer.printf("    %s %s %s%n", entry.getHost(), ips, expiration);
     }
 
-    /// util methods ///
-
     @Nullable
     @SuppressWarnings("SameParameterValue")
     private static String getConfig(String name) {

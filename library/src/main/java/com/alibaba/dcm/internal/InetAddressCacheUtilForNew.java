@@ -252,7 +252,6 @@ public final class InetAddressCacheUtilForNew {
     private static final String inetAddress$CachedLookup_ClassName = "java.net.InetAddress$CachedLookup";
     private static final String inetAddress$NameServiceAddresses_ClassName = "java.net.InetAddress$NameServiceAddresses";
 
-    // Fields of InetAddress$CachedAddresses
     /**
      * {@link InetAddress.CachedAddresses.inetAddresses}
      */
@@ -269,9 +268,6 @@ public final class InetAddressCacheUtilForNew {
             // double check
             if (inetAddressesFieldOfInetAddress$CacheAddress != null) return;
 
-            ///////////////////////////////////////////////
-            // Fields of InetAddress$CachedAddresses
-            ///////////////////////////////////////////////
             Class<?> cachedAddresses_Class = getFallbackClassForName(
                     inetAddress$CachedAddresses_ClassName, inetAddress$CachedLookup_ClassName);
 

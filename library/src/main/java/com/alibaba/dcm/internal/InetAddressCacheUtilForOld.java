@@ -187,12 +187,12 @@ public final class InetAddressCacheUtilForOld {
         if (null == cacheEntry) return null;
 
         final DnsCacheEntry dnsCacheEntry = inetAddress$CacheEntry2DnsCacheEntry(host, cacheEntry);
-        if (isDnsCacheEntryExpired(dnsCacheEntry.getHost())) return null;
+        if (isFailedLookupEntry(dnsCacheEntry.getHost())) return null;
 
         return dnsCacheEntry;
     }
 
-    private static boolean isDnsCacheEntryExpired(@Nullable String host) {
+    private static boolean isFailedLookupEntry(@Nullable String host) {
         return null == host || "0.0.0.0".equals(host);
     }
 
@@ -213,7 +213,7 @@ public final class InetAddressCacheUtilForOld {
         final List<DnsCacheEntry> ret = new ArrayList<>();
         for (Map.Entry<String, Object> entry : cache.entrySet()) {
             final String host = entry.getKey();
-            if (isDnsCacheEntryExpired(host)) { // exclude expired entries!
+            if (isFailedLookupEntry(host)) { // exclude expired entries!
                 continue;
             }
 
