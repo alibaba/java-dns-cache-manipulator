@@ -119,8 +119,7 @@ public final class DnsCacheManipulator {
      * @see DnsCacheManipulator#loadDnsCacheConfig(java.lang.String)
      */
     public static void loadDnsCacheConfig() {
-        final String DCM_CONFIG_FILE_NAME_KEY = "dcm.config.filename";
-        final String dcmConfigFileName = System.getProperty(DCM_CONFIG_FILE_NAME_KEY, "dns-cache.properties");
+        final String dcmConfigFileName = System.getProperty("dcm.config.filename", "dns-cache.properties");
         loadDnsCacheConfig(dcmConfigFileName);
     }
 
@@ -132,17 +131,7 @@ public final class DnsCacheManipulator {
      * @see DnsCacheManipulator#setDnsCache(java.util.Properties)
      */
     public static void loadDnsCacheConfig(String propertiesFileName) {
-        try (InputStream inputStream = getConfigStream(propertiesFileName)) {
-            Properties properties = new Properties();
-            properties.load(inputStream);
-            setDnsCache(properties);
-        } catch (DnsCacheManipulatorException e) {
-            throw e;
-        } catch (Exception e) {
-            final String message = String.format("Fail to loadDnsCacheConfig from %s, cause: %s",
-                    propertiesFileName, e);
-            throw new DnsCacheManipulatorException(message, e);
-        }
+        loadDnsCacheConfigFrom(propertiesFileName, getConfigStream(propertiesFileName));
     }
 
     private static InputStream getConfigStream(String propertiesFileName) {
@@ -164,15 +153,25 @@ public final class DnsCacheManipulator {
      * @see DnsCacheManipulator#setDnsCache(java.util.Properties)
      */
     public static void loadDnsCacheConfigFromFileSystem(String propertiesFileName) {
-        try (InputStream inputStream = Files.newInputStream(Paths.get(propertiesFileName))) {
+        try {
+            loadDnsCacheConfigFrom(propertiesFileName, Files.newInputStream(Paths.get(propertiesFileName)));
+        } catch (DnsCacheManipulatorException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new DnsCacheManipulatorException(
+                    String.format("Fail to loadDnsCacheConfig from %s, cause: %s", propertiesFileName, e), e);
+        }
+    }
+
+    private static void loadDnsCacheConfigFrom(String propertiesFileName, InputStream inputStream) {
+        try (InputStream is = inputStream) {
             Properties properties = new Properties();
-            properties.load(inputStream);
+            properties.load(is);
             setDnsCache(properties);
         } catch (DnsCacheManipulatorException e) {
             throw e;
         } catch (Exception e) {
-            final String message = String.format("Fail to loadDnsCacheConfig from %s, cause: %s",
-                    propertiesFileName, e);
+            String message = String.format("Fail to loadDnsCacheConfig from %s, cause: %s", propertiesFileName, e);
             throw new DnsCacheManipulatorException(message, e);
         }
     }
