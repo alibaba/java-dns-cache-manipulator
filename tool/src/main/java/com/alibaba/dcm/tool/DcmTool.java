@@ -27,8 +27,6 @@ public class DcmTool {
     static final String DCM_TOOLS_TMP_FILE_KEY = "DCM_TOOLS_TMP_FILE";
     static final String DCM_TOOLS_AGENT_JAR_KEY = "DCM_TOOLS_AGENT_JAR";
 
-    private static final String DCM_AGENT_SUCCESS_MARK_LINE = "!!DCM SUCCESS!!";
-
     private static final List<String> actionList = DcmAgent.getActionList();
 
     /**
@@ -115,7 +113,7 @@ public class DcmTool {
 
         final int lastIdx = lines.size() - 1;
         final String lastLine = lines.get(lastIdx);
-        if (DCM_AGENT_SUCCESS_MARK_LINE.equals(lastLine)) {
+        if (DcmAgent.DCM_AGENT_SUCCESS_MARK_LINE.equals(lastLine)) {
             lines.remove(lastIdx);
             actionSuccess = true;
         }

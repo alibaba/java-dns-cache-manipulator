@@ -35,7 +35,12 @@ public class DcmAgent {
 
     private static final String DCM_AGENT_SUPPRESS_EXCEPTION_STACK = "DCM_AGENT_SUPPRESS_EXCEPTION_STACK";
 
-    static final String DCM_AGENT_SUCCESS_MARK_LINE = "!!DCM SUCCESS!!";
+    /**
+     * Sentinel line written to the output file by the agent to mark a
+     * successful action; the DCM tool checks this exact line to detect
+     * agent success. Part of the agent/tool protocol — do not change.
+     */
+    public static final String DCM_AGENT_SUCCESS_MARK_LINE = "!!DCM SUCCESS!!";
 
     private static final Map<String, Method> action2Method = buildAction2Method0();
 
