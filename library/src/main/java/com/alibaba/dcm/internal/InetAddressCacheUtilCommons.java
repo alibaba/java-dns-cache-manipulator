@@ -120,14 +120,14 @@ public final class InetAddressCacheUtilCommons {
 
         synchronized (InetAddressCachePolicy.class) { // static synchronized method!
             if (isNegative) {
-                negativeCachePolicyFiledOfInetAddressCachePolicy.setInt(null, seconds);
+                negativeCachePolicyFieldOfInetAddressCachePolicy.setInt(null, seconds);
                 if (negativeSetOfInetAddressCachePolicy != null) {
                     negativeSetOfInetAddressCachePolicy.setBoolean(null, true);
                 }
             } else {
-                cachePolicyFiledOfInetAddressCachePolicy.setInt(null, seconds);
-                if (setFiledOfInetAddressCachePolicy != null) {
-                    setFiledOfInetAddressCachePolicy.setBoolean(null, true);
+                cachePolicyFieldOfInetAddressCachePolicy.setInt(null, seconds);
+                if (setFieldOfInetAddressCachePolicy != null) {
+                    setFieldOfInetAddressCachePolicy.setBoolean(null, true);
                 }
             }
         }
@@ -136,17 +136,17 @@ public final class InetAddressCacheUtilCommons {
     /**
      * {@link InetAddressCachePolicy.cachePolicy}
      */
-    private static volatile Field cachePolicyFiledOfInetAddressCachePolicy;
+    private static volatile Field cachePolicyFieldOfInetAddressCachePolicy;
     /**
      * {@link InetAddressCachePolicy.negativeCachePolicy}
      */
-    private static volatile Field negativeCachePolicyFiledOfInetAddressCachePolicy;
+    private static volatile Field negativeCachePolicyFieldOfInetAddressCachePolicy;
     /**
      * {@link InetAddressCachePolicy.propertySet},
      * {@link InetAddressCachePolicy.set}, or absent (e.g. JDK 25+).
      */
     @Nullable
-    private static volatile Field setFiledOfInetAddressCachePolicy;
+    private static volatile Field setFieldOfInetAddressCachePolicy;
     /**
      * {@link InetAddressCachePolicy.propertyNegativeSet},
      * {@link InetAddressCachePolicy.negativeSet}, or absent (e.g. JDK 25+).
@@ -155,19 +155,19 @@ public final class InetAddressCacheUtilCommons {
     private static volatile Field negativeSetOfInetAddressCachePolicy;
 
     private static void initFieldsOfInetAddressCachePolicy() throws NoSuchFieldException {
-        if (cachePolicyFiledOfInetAddressCachePolicy != null) return;
+        if (cachePolicyFieldOfInetAddressCachePolicy != null) return;
 
         final Class<?> clazz = InetAddressCachePolicy.class;
         synchronized (InetAddressCacheUtilCommons.class) {
             // double check
-            if (cachePolicyFiledOfInetAddressCachePolicy != null) return;
+            if (cachePolicyFieldOfInetAddressCachePolicy != null) return;
 
-            cachePolicyFiledOfInetAddressCachePolicy = getDeclaredFieldOrThrow(clazz, "cachePolicy");
+            cachePolicyFieldOfInetAddressCachePolicy = getDeclaredFieldOrThrow(clazz, "cachePolicy");
 
-            negativeCachePolicyFiledOfInetAddressCachePolicy = getDeclaredFieldOrThrow(clazz, "negativeCachePolicy");
+            negativeCachePolicyFieldOfInetAddressCachePolicy = getDeclaredFieldOrThrow(clazz, "negativeCachePolicy");
 
             // JDK 25 removed these flags; propertySet / Set read the volatile int fields directly.
-            setFiledOfInetAddressCachePolicy = getFallbackDeclaredFieldOrNull(clazz, "propertySet", "set");
+            setFieldOfInetAddressCachePolicy = getFallbackDeclaredFieldOrNull(clazz, "propertySet", "set");
 
             // JDK 25 removed these flags; get()/getNegative() read the volatile int fields directly.
             negativeSetOfInetAddressCachePolicy = getFallbackDeclaredFieldOrNull(
