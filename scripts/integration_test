@@ -47,15 +47,15 @@ _findJdk8_0_345() {
 }
 _findJdk8_0_345
 
-readonly default_build_jdk_version=11
+readonly default_build_jdk_version=21
 
 # shellcheck disable=SC2034
 readonly CI_JDKS=(
   "$JAVA8_0_345_HOME"
   8
-  "$default_build_jdk_version"
+  11
   17
-  21
+  "$default_build_jdk_version"
   25
   27
 )
